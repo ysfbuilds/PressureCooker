@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pressure Cooker — Huddle</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230a0a0a'/><text x='16' y='23' font-size='18' text-anchor='middle' fill='%23fff'>%F0%9F%94%A5</text></svg>"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+:root{
+  --black:#0a0a0a;--white:#fff;--off:#f9f9f8;
+  --g1:#f4f4f3;--g2:#ebebea;--g3:#d8d8d6;--g4:#a8a8a4;--g5:#6b6b68;--g6:#3a3a38;
+  --red:#dc2626;--red-bg:#fef2f2;--green:#16a34a;--green-bg:#f0fdf4;
+  --amber:#d97706;--amber-bg:#fffbeb;--blue:#2563eb;--blue-bg:#eff6ff;
+  --border:#e5e5e3;--border2:#d0d0ce;
+  --font:'Instrument Sans',system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif;
+  --r:8px;--rl:12px;--rxl:18px;
+  --shadow-card:0 2px 12px rgba(0,0,0,.06);
+}
+html,body{min-height:100vh}
+body{font-family:var(--font);background:var(--white);color:var(--black);font-size:15px}
+.screen{display:none;min-height:100vh;flex-direction:column;align-items:center}
+.screen.active{display:flex}
+
+/* Header */
+.header{width:100%;border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--white);position:relative}
+.logo{display:flex;align-items:center;gap:8px}
+.lm{width:26px;height:26px;background:var(--black);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px}
+.ln{font-family:var(--serif);font-size:18px;font-weight:400;letter-spacing:-.01em}
+.leave-link{position:absolute;right:16px;font-size:12px;color:var(--g4);cursor:pointer;text-decoration:none;font-weight:500}
+.leave-link:hover{color:var(--red)}
+
+/* Home */
+.home-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center;gap:22px;width:100%;max-width:420px}
+.home-title{font-family:var(--serif);font-size:36px;font-weight:400;letter-spacing:-.03em;line-height:1.1}
+.home-sub{font-size:14px;color:var(--g5);max-width:320px;line-height:1.6}
+.home-actions{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px}
+.big-btn{width:100%;padding:15px;border-radius:var(--rl);border:none;background:var(--black);color:var(--white);font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer;transition:all .12s}
+.big-btn:hover{background:var(--g6)}
+.big-btn:disabled{background:var(--g3);cursor:default}
+.big-btn.outline{background:none;color:var(--black);border:1px solid var(--border)}
+.big-btn.outline:hover{background:var(--g1)}
+.form-box{display:flex;flex-direction:column;gap:8px;width:100%;max-width:320px;margin-top:6px;text-align:left}
+.form-box.hidden{display:none}
+.form-input{width:100%;background:var(--g1);border:1px solid var(--border);border-radius:var(--r);padding:11px 13px;font-size:14px;color:var(--black);font-family:var(--font);outline:none;transition:border-color .12s}
+.form-input:focus{border-color:var(--g4);background:var(--white)}
+.form-input.code-input{text-transform:uppercase;letter-spacing:.1em;font-weight:600;text-align:center}
+.error-msg{color:var(--red);font-size:12px;min-height:14px}
+
+/* Lobby */
+.lobby-body{flex:1;display:flex;flex-direction:column;align-items:center;padding:28px 20px;width:100%;max-width:460px;gap:22px}
+.room-code-wrap{text-align:center}
+.room-code-label{font-size:11px;font-weight:700;color:var(--g4);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.room-code-badge{font-family:var(--serif);font-size:34px;letter-spacing:.08em;background:var(--g1);border:1px solid var(--border);border-radius:var(--rl);padding:14px 28px;display:inline-block;cursor:pointer;transition:all .12s}
+.room-code-badge:hover{border-color:var(--border2)}
+.copy-hint{font-size:11px;color:var(--g4);margin-top:6px}
+.sec-label{font-size:11px;font-weight:700;color:var(--g4);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;width:100%}
+.section{width:100%}
+.player-list-box{display:flex;flex-direction:column;gap:6px;width:100%}
+.player-row2{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--g1);border-radius:var(--r);font-size:14px}
+.player-row2 .pname{flex:1;font-weight:500}
+.tag{font-size:10px;font-weight:700;color:var(--g4);text-transform:uppercase;letter-spacing:.06em;background:var(--g2);padding:2px 7px;border-radius:5px}
+.tag.you{color:var(--white);background:var(--black)}
+.cat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cat-btn{padding:8px 6px;border-radius:var(--r);border:1px solid var(--border);background:none;color:var(--g5);font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);transition:all .12s;text-align:center}
+.cat-btn:hover{border-color:var(--g4);color:var(--black)}
+.cat-btn.on{background:var(--black);color:var(--white);border-color:var(--black)}
+.waiting-msg{font-size:14px;color:var(--g5);text-align:center;line-height:1.6}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Prompt / Answer */
+.prompt-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 20px;text-align:center;gap:18px;width:100%;max-width:420px}
+.round-label{font-size:11px;font-weight:700;color:var(--g4);text-transform:uppercase;letter-spacing:.07em}
+.prompt-cat{font-family:var(--serif);font-size:32px;font-weight:400;letter-spacing:-.02em;line-height:1.15}
+.timer-display{font-family:var(--serif);font-size:56px;font-weight:400;color:var(--black);letter-spacing:-.03em;line-height:1}
+.timer-display.urgent{color:var(--red)}
+.timer-bar{width:100%;max-width:280px;height:4px;background:var(--g2);border-radius:4px;overflow:hidden}
+.timer-fill{height:100%;background:var(--black);border-radius:4px;transition:width 1s linear}
+.timer-fill.urgent{background:var(--red)}
+.answer-row{display:flex;gap:8px;width:100%;max-width:340px}
+.answer-input{flex:1;background:var(--g1);border:1px solid var(--border);border-radius:var(--r);padding:13px;font-size:16px;color:var(--black);font-family:var(--font);outline:none}
+.answer-input:focus{border-color:var(--g4);background:var(--white)}
+.answer-input:disabled{opacity:.6}
+.lock-btn{padding:13px 18px;border-radius:var(--r);border:none;background:var(--black);color:var(--white);font-weight:600;font-size:14px;cursor:pointer;font-family:var(--font)}
+.lock-btn:hover{background:var(--g6)}
+.lock-btn:disabled{background:var(--g3);cursor:default}
+.locked-pill{font-size:14px;background:var(--g1);border-radius:var(--rl);padding:10px 18px;font-weight:600}
+.submit-status{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.sp-chip{font-size:12px;padding:5px 12px;border-radius:20px;background:var(--g1);color:var(--g5);font-weight:500;display:flex;align-items:center;gap:5px}
+.sp-chip.done{background:var(--green-bg);color:var(--green)}
+
+/* Reveal */
+.reveal-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;text-align:center;gap:14px;width:100%;max-width:460px}
+.reveal-cat{font-family:var(--serif);font-size:24px;font-weight:400;letter-spacing:-.02em}
+.ans-list{display:flex;flex-direction:column;gap:6px;width:100%}
+.ans-row{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:var(--r);background:var(--g1);text-align:left}
+.ans-row.safe{background:var(--green-bg)}
+.ans-row.duplicate{background:var(--red-bg)}
+.ans-row.timeout{opacity:.65}
+.ans-main{flex:1;min-width:0}
+.ans-name{font-size:12px;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.05em}
+.ans-text{font-size:15px;font-weight:600;color:var(--black);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ans-text.empty{font-style:italic;color:var(--g4);font-weight:400}
+.ans-badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;flex-shrink:0}
+.ans-badge.safe{background:var(--green);color:#fff}
+.ans-badge.duplicate{background:var(--red);color:#fff}
+.ans-badge.timeout{background:var(--g3);color:var(--g6)}
+.hearts{font-size:13px;letter-spacing:1px;flex-shrink:0}
+.heart-lost{opacity:.2}
+
+/* Game over */
+.gameover-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;text-align:center;gap:16px;width:100%;max-width:420px}
+.go-emoji{font-size:52px}
+.go-title{font-family:var(--serif);font-size:30px;font-weight:400;letter-spacing:-.02em}
+.go-sub{font-size:14px;color:var(--g5)}
+.standings{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:6px}
+.standing-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--g1);border-radius:var(--r);font-size:14px}
+.standing-row .pname{flex:1;font-weight:500;text-align:left}
+.play-again-btns{display:flex;gap:8px;width:100%;max-width:320px}
+
+/* Disconnect banner */
+.disc-banner{display:none;position:fixed;top:0;left:0;right:0;background:var(--red);color:#fff;text-align:center;font-size:13px;font-weight:600;padding:10px;z-index:50}
+.disc-banner.show{display:block}
+</style>
+</head>
+<body>
+
+<div class="disc-banner" id="discBanner">Lost connection to the host. Refresh the page to rejoin.</div>
+
+<!-- HOME -->
+<div class="screen active" id="homeScreen">
+  <div class="header"><div class="logo"><div class="lm">🔥</div><div class="ln">Pressure Cooker</div></div></div>
+  <div class="home-body">
+    <div>
+      <div class="home-title">Think fast.<br/>Don't repeat.</div>
+      <div class="home-sub" style="margin-top:10px">Everyone races to answer a category before time runs out. Repeat someone else's answer or freeze up, and you lose a life. The clock keeps getting shorter.</div>
+    </div>
+    <div class="home-actions" id="homeActions">
+      <button class="big-btn" onclick="showCreateForm()">Create a game</button>
+      <button class="big-btn outline" onclick="showJoinForm()">Join a game</button>
+    </div>
+    <div class="form-box hidden" id="createForm">
+      <input class="form-input" id="hostName" placeholder="Your name" autocomplete="off" maxlength="20"/>
+      <button class="big-btn" onclick="hostCreateRoom()">Create room</button>
+      <div class="error-msg" id="createError"></div>
+    </div>
+    <div class="form-box hidden" id="joinForm">
+      <input class="form-input" id="joinName" placeholder="Your name" autocomplete="off" maxlength="20"/>
+      <input class="form-input code-input" id="joinCode" placeholder="ROOM CODE" autocomplete="off" maxlength="8"/>
+      <button class="big-btn" onclick="clientJoinRoom()">Join</button>
+      <div class="error-msg" id="joinError"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOBBY -->
+<div class="screen" id="lobbyScreen">
+  <div class="header"><div class="logo"><div class="lm">🔥</div><div class="ln">Pressure Cooker</div></div><a class="leave-link" onclick="leaveGame()">Leave</a></div>
+  <div class="lobby-body" id="lobbyBody"></div>
+</div>
+
+<!-- PROMPT -->
+<div class="screen" id="promptScreen">
+  <div class="header"><div class="logo"><div class="lm">🔥</div><div class="ln">Pressure Cooker</div></div><a class="leave-link" onclick="leaveGame()">Leave</a></div>
+  <div class="prompt-body" id="promptBody"></div>
+</div>
+
+<!-- REVEAL -->
+<div class="screen" id="revealScreen">
+  <div class="header"><div class="logo"><div class="lm">🔥</div><div class="ln">Pressure Cooker</div></div><a class="leave-link" onclick="leaveGame()">Leave</a></div>
+  <div class="reveal-body" id="revealBody"></div>
+</div>
+
+<!-- GAME OVER -->
+<div class="screen" id="gameoverScreen">
+  <div class="header"><div class="logo"><div class="lm">🔥</div><div class="ln">Pressure Cooker</div></div><a class="leave-link" onclick="leaveGame()">Leave</a></div>
+  <div class="gameover-body" id="gameoverBody"></div>
+</div>
+
+<script>
+// ===================================================================
+// Data
+// ===================================================================
+var PROMPTS = [
+  "A fruit","A vegetable","An animal","A country","A US state","A city anywhere in the world",
+  "A board game","A video game","A Disney movie","A superhero","A type of pasta","A breakfast food",
+  "A dance move","A musical instrument","Something you'd find in a kitchen","A sport","A type of cheese",
+  "A car brand","A social media app","A type of sandwich","A holiday","A pizza topping",
+  "A non-alcoholic drink","A type of shoe","A school subject","A type of weather","A planet",
+  "A dinosaur","A type of tree","A color","A celebrity","A TV show","A type of bird","A flower",
+  "A type of bread","A continent","A type of candy","A movie genre","Something you'd pack for a trip",
+  "A river or ocean","A fast food chain","Something that's red","Something that's cold",
+  "An item of clothing","A type of fish","A kitchen appliance","A type of cake","A dog breed",
+  "A card game","A type of cloud","A Greek god","A type of hat","Something you do before bed",
+  "A toy from your childhood","A type of soup","A music genre","A type of bug","A type of dance",
+  "Something found in a classroom","A capital city","A type of jeans","Something you'd bring camping",
+  "A weather phenomenon","A type of nut","A type of pepper","A vegetable that's green","A planet or moon",
+  "Something with wheels","A type of juice","A type of hat or cap","An Olympic sport"
+];
+var LIVES_OPTIONS = [1,2,3,4,5];
+var TIMER_OPTIONS = [6,8,10,12,15];
+
+// ===================================================================
+// Global state
+// ===================================================================
+var peer = null;
+var isHost = false;
+var myId = null;
+var myName = '';
+var roomCode = '';
+var connections = {};
+var conn = null;
+var gameState = null;   // host only
+var viewState = null;   // shared
+var lastPhase = null;
+var lastRound = -1;
+var myAnswerLocked = false;
+var hostRoundTimer = null;
+var promptRenderTimer = null;
+
+// ===================================================================
+// Utils
+// ===================================================================
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function $(id){ return document.getElementById(id); }
+function show(id){
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  $(id).classList.add('active');
+}
+var ROOM_WORDS = ['TIGER','EAGLE','MANGO','CORAL','PIXEL','OCEAN','MAPLE','RAVEN','LOTUS','ZEBRA','CACTUS','PEARL','NOVA','ECHO','ORBIT','FERN','PLUM','ONYX'];
+function genRoomCode(){
+  return ROOM_WORDS[Math.floor(Math.random()*ROOM_WORDS.length)] + (10 + Math.floor(Math.random()*90));
+}
+function leaveGame(){ location.href = location.pathname; }
+function normalize(s){
+  return String(s||'').toLowerCase().trim().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim();
+}
+function heartsHtml(lives, maxLives){
+  var html = '';
+  for(var i=0;i<maxLives;i++){ html += i < lives ? '❤️' : '<span class="heart-lost">🖤</span>'; }
+  return '<span class="hearts">' + html + '</span>';
+}
+
+// ===================================================================
+// Home screen
+// ===================================================================
+function showCreateForm(){
+  $('homeActions').classList.add('hidden');
+  $('createForm').classList.remove('hidden');
+  $('joinForm').classList.add('hidden');
+  setTimeout(function(){ $('hostName').focus(); }, 50);
+}
+function showJoinForm(){
+  $('homeActions').classList.add('hidden');
+  $('joinForm').classList.remove('hidden');
+  $('createForm').classList.add('hidden');
+  setTimeout(function(){ $('joinName').focus(); }, 50);
+}
+document.addEventListener('DOMContentLoaded', function(){
+  var m = location.hash.match(/join=([A-Za-z0-9]+)/);
+  if(m){ showJoinForm(); $('joinCode').value = m[1].toUpperCase(); }
+  ['hostName','joinName','joinCode'].forEach(function(id){
+    $(id).addEventListener('keydown', function(e){
+      if(e.key==='Enter'){ if(id==='hostName') hostCreateRoom(); else clientJoinRoom(); }
+    });
+  });
+});
+
+// ===================================================================
+// Host: create room
+// ===================================================================
+function hostCreateRoom(){
+  myName = $('hostName').value.trim();
+  if(!myName){ $('hostName').focus(); return; }
+  isHost = true;
+  gameState = {
+    phase: 'lobby',
+    settings: {lives: 3, startTimer: 10},
+    players: [],
+    round: 0,
+    deck: [],
+    category: '', timeLimit: 0, endAt: 0,
+    answers: {}, submitted: {},
+    lastResult: null, pendingGameOver: false, winnerId: null
+  };
+  var btn = $('createForm').querySelector('button');
+  btn.disabled = true; btn.textContent = 'Creating room…';
+  tryCreatePeer(0);
+}
+
+function tryCreatePeer(attempt){
+  if(attempt > 8){
+    $('createError').textContent = "Couldn't create a room. Check your connection and try again.";
+    var btn = $('createForm').querySelector('button');
+    btn.disabled = false; btn.textContent = 'Create room';
+    return;
+  }
+  roomCode = genRoomCode();
+  var fullId = 'pcooker-' + roomCode.toLowerCase();
+  if(peer){ try{ peer.destroy(); }catch(e){} }
+  peer = new Peer(fullId);
+  peer.on('open', function(id){
+    myId = id;
+    gameState.players.push({id: myId, name: myName, lives: gameState.settings.lives, eliminated:false});
+    peer.on('connection', handleIncomingConnection);
+    show('lobbyScreen');
+    broadcastState();
+  });
+  peer.on('error', function(err){
+    if(err && err.type === 'unavailable-id'){
+      tryCreatePeer(attempt+1);
+    } else {
+      $('createError').textContent = 'Connection error: ' + (err && err.type ? err.type : 'unknown');
+    }
+  });
+}
+
+function handleIncomingConnection(c){
+  c.on('data', function(data){ handleHostMessage(c, data); });
+  c.on('close', function(){
+    delete connections[c.peer];
+    gameState.players = gameState.players.filter(function(p){ return p.id !== c.peer; });
+    delete gameState.answers[c.peer];
+    delete gameState.submitted[c.peer];
+    maybeFinalizeRound();
+    broadcastState();
+  });
+}
+
+function handleHostMessage(c, msg){
+  if(msg.t === 'join'){
+    connections[c.peer] = c;
+    var lives = gameState.phase === 'lobby' ? gameState.settings.lives : 0;
+    gameState.players.push({id: c.peer, name: (msg.name || 'Player').slice(0,20), lives: lives, eliminated: gameState.phase !== 'lobby'});
+    broadcastState();
+  } else if(msg.t === 'answer'){
+    if(gameState.phase !== 'prompt') return;
+    var p = gameState.players.find(function(p){ return p.id === c.peer; });
+    if(!p || p.eliminated) return;
+    if(gameState.submitted[c.peer]) return;
+    gameState.answers[c.peer] = String(msg.text||'').slice(0,40);
+    gameState.submitted[c.peer] = true;
+    maybeFinalizeRound();
+    broadcastState();
+  }
+}
+
+// ===================================================================
+// Client: join room
+// ===================================================================
+function clientJoinRoom(){
+  myName = $('joinName').value.trim();
+  var code = $('joinCode').value.trim().toUpperCase();
+  if(!myName){ $('joinName').focus(); return; }
+  if(!code){ $('joinCode').focus(); return; }
+  isHost = false;
+  $('joinError').textContent = '';
+  var btn = $('joinForm').querySelector('button');
+  btn.disabled = true; btn.textContent = 'Connecting…';
+
+  peer = new Peer();
+  var settled = false;
+  peer.on('open', function(id){
+    myId = id;
+    conn = peer.connect('pcooker-' + code.toLowerCase(), {serialization: 'json', reliable: true});
+    conn.on('open', function(){
+      settled = true;
+      conn.send({t:'join', name: myName});
+      $('lobbyBody').innerHTML = '<div class="waiting-msg"><span class="pulse"></span> Connected — waiting for the host…</div>';
+      show('lobbyScreen');
+    });
+    conn.on('data', handleClientMessage);
+    conn.on('close', showDisconnected);
+    conn.on('error', function(){ if(!settled) joinFailed(); else showDisconnected(); });
+  });
+  peer.on('error', function(){ if(!settled) joinFailed(); });
+  setTimeout(function(){ if(!settled) joinFailed(); }, 9000);
+}
+
+function joinFailed(){
+  if(viewState) return;
+  $('joinError').textContent = "Couldn't find that room. Check the code and try again.";
+  var btn = $('joinForm').querySelector('button');
+  btn.disabled = false; btn.textContent = 'Join';
+  if(peer){ try{ peer.destroy(); }catch(e){} peer = null; }
+}
+function showDisconnected(){ $('discBanner').classList.add('show'); }
+function handleClientMessage(msg){
+  if(msg.t === 'state'){ viewState = msg.state; renderAll(); }
+}
+
+// ===================================================================
+// Host: public state + broadcast
+// ===================================================================
+function getPublicState(){
+  return {
+    phase: gameState.phase,
+    roomCode: roomCode,
+    hostId: myId,
+    settings: gameState.settings,
+    players: gameState.players.map(function(p){ return {id:p.id, name:p.name, lives:p.lives, eliminated:p.eliminated}; }),
+    round: gameState.round,
+    category: gameState.category,
+    timeLimit: gameState.timeLimit,
+    endAt: gameState.endAt,
+    submittedIds: Object.keys(gameState.submitted),
+    lastResult: gameState.lastResult,
+    pendingGameOver: gameState.pendingGameOver,
+    winnerId: gameState.winnerId
+  };
+}
+function broadcastState(){
+  viewState = getPublicState();
+  Object.keys(connections).forEach(function(id){
+    try{ connections[id].send({t:'state', state: viewState}); }catch(e){}
+  });
+  renderAll();
+}
+
+// ===================================================================
+// Host: settings
+// ===================================================================
+function hostSetLives(v){ gameState.settings.lives = v; broadcastState(); }
+function hostSetTimer(v){ gameState.settings.startTimer = v; broadcastState(); }
+
+// ===================================================================
+// Host: game flow
+// ===================================================================
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function nextCategory(){
+  if(!gameState.deck || gameState.deck.length===0){ gameState.deck = shuffle(PROMPTS); }
+  return gameState.deck.pop();
+}
+
+function hostStartGame(){
+  if(gameState.players.length < 2){ alert('Need at least 2 players to start'); return; }
+  gameState.players.forEach(function(p){ p.lives = gameState.settings.lives; p.eliminated = false; });
+  gameState.round = 0;
+  gameState.deck = [];
+  gameState.winnerId = null;
+  hostNextRound();
+}
+
+function hostNextRound(){
+  gameState.round++;
+  gameState.category = nextCategory();
+  gameState.timeLimit = Math.max(3, gameState.settings.startTimer - (gameState.round - 1));
+  gameState.answers = {};
+  gameState.submitted = {};
+  gameState.lastResult = null;
+  gameState.pendingGameOver = false;
+  gameState.endAt = Date.now() + gameState.timeLimit*1000;
+  gameState.phase = 'prompt';
+  myAnswerLocked = false;
+  startHostRoundTimer();
+  broadcastState();
+}
+
+function startHostRoundTimer(){
+  clearInterval(hostRoundTimer);
+  hostRoundTimer = setInterval(function(){
+    if(gameState.phase !== 'prompt'){ clearInterval(hostRoundTimer); return; }
+    if(Date.now() >= gameState.endAt){ finalizeRound(); }
+  }, 300);
+}
+
+function maybeFinalizeRound(){
+  if(gameState.phase !== 'prompt') return;
+  var active = gameState.players.filter(function(p){ return !p.eliminated; });
+  if(active.length === 0) { finalizeRound(); return; }
+  var allIn = active.every(function(p){ return gameState.submitted[p.id]; });
+  if(allIn) finalizeRound();
+}
+
+function finalizeRound(){
+  clearInterval(hostRoundTimer);
+  if(gameState.phase !== 'prompt') return;
+  var active = gameState.players.filter(function(p){ return !p.eliminated; });
+
+  var counts = {};
+  active.forEach(function(p){
+    var norm = normalize(gameState.answers[p.id]);
+    if(norm) counts[norm] = (counts[norm]||0) + 1;
+  });
+
+  var entries = active.map(function(p){
+    var raw = gameState.answers[p.id] || '';
+    var norm = normalize(raw);
+    var status;
+    if(!norm) status = 'timeout';
+    else if(counts[norm] > 1) status = 'duplicate';
+    else status = 'safe';
+    if(status !== 'safe'){ p.lives = Math.max(0, p.lives - 1); }
+    if(p.lives <= 0) p.eliminated = true;
+    return {id:p.id, name:p.name, answer: raw, status: status, lives: p.lives, maxLives: gameState.settings.lives, eliminated: p.eliminated};
+  });
+
+  gameState.lastResult = {category: gameState.category, entries: entries};
+  gameState.phase = 'reveal';
+
+  var alive = gameState.players.filter(function(p){ return !p.eliminated; });
+  gameState.pendingGameOver = alive.length <= 1;
+  gameState.winnerId = alive.length === 1 ? alive[0].id : null;
+
+  broadcastState();
+}
+
+function hostContinue(){
+  if(gameState.pendingGameOver){
+    gameState.phase = 'gameover';
+    broadcastState();
+  } else {
+    hostNextRound();
+  }
+}
+
+function hostBackToLobby(){
+  gameState.phase = 'lobby';
+  gameState.players.forEach(function(p){ p.lives = gameState.settings.lives; p.eliminated = false; });
+  gameState.lastResult = null;
+  gameState.round = 0;
+  gameState.winnerId = null;
+  broadcastState();
+}
+
+// ===================================================================
+// Local: submit answer
+// ===================================================================
+function submitAnswer(){
+  if(myAnswerLocked) return;
+  var input = $('answerInput');
+  var text = input ? input.value.trim() : '';
+  myAnswerLocked = true;
+  if(isHost){
+    var p = gameState.players.find(function(p){ return p.id === myId; });
+    if(p && !p.eliminated && !gameState.submitted[myId]){
+      gameState.answers[myId] = text.slice(0,40);
+      gameState.submitted[myId] = true;
+      maybeFinalizeRound();
+      broadcastState();
+    }
+  } else {
+    conn.send({t:'answer', text: text});
+  }
+  renderAll();
+}
+
+// ===================================================================
+// Render
+// ===================================================================
+function renderAll(){
+  if(!viewState) return;
+  if(viewState.phase !== lastPhase || viewState.round !== lastRound){
+    if(viewState.phase === 'prompt') myAnswerLocked = false;
+    lastPhase = viewState.phase;
+    lastRound = viewState.round;
+  }
+  switch(viewState.phase){
+    case 'lobby': renderLobby(); show('lobbyScreen'); break;
+    case 'prompt': renderPrompt(); show('promptScreen'); break;
+    case 'reveal': renderReveal(); show('revealScreen'); break;
+    case 'gameover': renderGameOver(); show('gameoverScreen'); break;
+  }
+}
+
+function renderLobby(){
+  var v = viewState;
+  var host = v.players.find(function(p){ return p.id === v.hostId; });
+  var hostName = host ? host.name : 'the host';
+
+  var playersHtml = v.players.map(function(p){
+    return '<div class="player-row2"><div class="pname">' + esc(p.name) + '</div>' +
+      (p.id === v.hostId ? '<span class="tag">Host</span>' : '') +
+      (p.id === myId ? '<span class="tag you">You</span>' : '') +
+      '</div>';
+  }).join('');
+
+  var html = '';
+  html += '<div class="room-code-wrap"><div class="room-code-label">Room code</div>' +
+    '<div class="room-code-badge" onclick="copyCode()">' + esc(v.roomCode) + '</div>' +
+    '<div class="copy-hint" id="copyHint">Tap to copy a join link</div></div>';
+
+  html += '<div class="section"><div class="sec-label">Players (' + v.players.length + ')</div><div class="player-list-box">' + playersHtml + '</div></div>';
+
+  if(isHost){
+    html += '<div class="section"><div class="sec-label">Lives per player</div><div class="cat-grid" id="livesGrid"></div></div>';
+    html += '<div class="section"><div class="sec-label">Starting timer (drops each round, floor 3s)</div><div class="cat-grid" id="timerGrid"></div></div>';
+    var enough = v.players.length >= 2;
+    html += '<button class="big-btn" ' + (enough?'':'disabled') + ' onclick="hostStartGame()">' + (enough ? 'Start game' : 'Need at least 2 players') + '</button>';
+  } else {
+    html += '<div class="waiting-msg"><span class="pulse"></span> Waiting for ' + esc(hostName) + ' to start…<br/>' +
+      esc(v.settings.lives) + ' lives each, starting timer ' + esc(v.settings.startTimer) + 's</div>';
+  }
+
+  $('lobbyBody').innerHTML = html;
+
+  if(isHost){
+    var livesGrid = $('livesGrid');
+    LIVES_OPTIONS.forEach(function(n){
+      var btn = document.createElement('button');
+      btn.className = 'cat-btn' + (v.settings.lives === n ? ' on' : '');
+      btn.textContent = n + (n===1?' life':' lives');
+      btn.onclick = function(){ hostSetLives(n); };
+      livesGrid.appendChild(btn);
+    });
+    var timerGrid = $('timerGrid');
+    TIMER_OPTIONS.forEach(function(n){
+      var btn = document.createElement('button');
+      btn.className = 'cat-btn' + (v.settings.startTimer === n ? ' on' : '');
+      btn.textContent = n + 's';
+      btn.onclick = function(){ hostSetTimer(n); };
+      timerGrid.appendChild(btn);
+    });
+  }
+}
+
+function copyCode(){
+  var link = location.origin + location.pathname + '#join=' + viewState.roomCode;
+  var hint = $('copyHint');
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(link).then(function(){
+      hint.textContent = 'Link copied!';
+      setTimeout(function(){ hint.textContent = 'Tap to copy a join link'; }, 1500);
+    }).catch(function(){ hint.textContent = link; });
+  } else {
+    hint.textContent = link;
+  }
+}
+
+function renderPrompt(){
+  var v = viewState;
+  var me = v.players.find(function(p){ return p.id === myId; });
+  var active = v.players.filter(function(p){ return !p.eliminated; });
+  var doneCount = v.submittedIds.length;
+
+  var html = '<div class="round-label">Round ' + v.round + '</div>';
+  html += '<div class="prompt-cat">' + esc(v.category) + '</div>';
+  html += '<div class="timer-display" id="promptTimerText">--</div>';
+  html += '<div class="timer-bar"><div class="timer-fill" id="promptTimerFill" style="width:100%"></div></div>';
+
+  if(me && me.eliminated){
+    html += '<div class="waiting-msg">You\'re out — watching this round 👀</div>';
+  } else if(myAnswerLocked || (v.submittedIds.indexOf(myId) !== -1)){
+    html += '<div class="locked-pill">🔒 Locked in</div>';
+  } else {
+    html += '<div class="answer-row"><input class="answer-input" id="answerInput" placeholder="Type your answer…" autocomplete="off" maxlength="40"/>' +
+      '<button class="lock-btn" onclick="submitAnswer()">Lock in</button></div>';
+  }
+
+  html += '<div class="submit-status">' + active.map(function(p){
+    var done = v.submittedIds.indexOf(p.id) !== -1;
+    return '<div class="sp-chip' + (done?' done':'') + '">' + (done?'✓ ':'') + esc(p.name) + '</div>';
+  }).join('') + '</div>';
+
+  $('promptBody').innerHTML = html;
+
+  setTimeout(function(){
+    var input = $('answerInput');
+    if(input) {
+      input.focus();
+      input.addEventListener('keydown', function(e){ if(e.key==='Enter') submitAnswer(); });
+    }
+  }, 30);
+
+  startPromptRenderTimer();
+}
+
+function startPromptRenderTimer(){
+  clearInterval(promptRenderTimer);
+  updatePromptTimerText();
+  promptRenderTimer = setInterval(updatePromptTimerText, 1000);
+}
+function updatePromptTimerText(){
+  if(!viewState || viewState.phase !== 'prompt'){ clearInterval(promptRenderTimer); return; }
+  var el = $('promptTimerText'), fill = $('promptTimerFill');
+  if(!el){ clearInterval(promptRenderTimer); return; }
+  var remain = Math.max(0, Math.round((viewState.endAt - Date.now())/1000));
+  el.textContent = remain;
+  el.className = 'timer-display' + (remain<=3 ? ' urgent' : '');
+  if(fill){
+    fill.style.width = (remain/viewState.timeLimit*100) + '%';
+    fill.className = 'timer-fill' + (remain<=3 ? ' urgent' : '');
+  }
+}
+
+function renderReveal(){
+  var v = viewState;
+  var r = v.lastResult;
+  if(!r){ $('revealBody').innerHTML = '<div class="waiting-msg">Loading…</div>'; return; }
+
+  var rows = r.entries.map(function(e){
+    var badgeLabel = e.status === 'safe' ? 'Safe' : e.status === 'duplicate' ? 'Duplicate' : 'Too slow';
+    var ansHtml = e.answer ? esc(e.answer) : '<span class="empty">No answer</span>';
+    return '<div class="ans-row ' + e.status + '">' +
+      '<div class="ans-main"><div class="ans-name">' + esc(e.name) + (e.id===myId?' (you)':'') + '</div>' +
+      '<div class="ans-text' + (e.answer?'':' empty') + '">' + ansHtml + '</div></div>' +
+      heartsHtml(e.lives, e.maxLives) +
+      '<div class="ans-badge ' + e.status + '">' + badgeLabel + '</div>' +
+    '</div>';
+  }).join('');
+
+  var html = '<div class="reveal-cat">"' + esc(r.category) + '"</div>';
+  html += '<div class="ans-list">' + rows + '</div>';
+
+  if(isHost){
+    var label = v.pendingGameOver ? 'See results →' : 'Next round →';
+    html += '<button class="big-btn" style="max-width:320px" onclick="hostContinue()">' + label + '</button>';
+  } else {
+    html += '<div class="waiting-msg">Waiting for the host to continue…</div>';
+  }
+
+  $('revealBody').innerHTML = html;
+}
+
+function renderGameOver(){
+  var v = viewState;
+  var winner = v.players.find(function(p){ return p.id === v.winnerId; });
+  var sorted = v.players.slice().sort(function(a,b){ return b.lives - a.lives; });
+
+  var html = '';
+  if(winner){
+    html += '<div class="go-emoji">🏆</div>' +
+      '<div class="go-title">' + esc(winner.name) + (winner.id===myId?' (you)':'') + ' wins!</div>' +
+      '<div class="go-sub">Last one standing with ' + winner.lives + ' life' + (winner.lives!==1?'s':'') + ' left.</div>';
+  } else {
+    html += '<div class="go-emoji">💥</div>' +
+      '<div class="go-title">Everyone\'s out!</div>' +
+      '<div class="go-sub">Nobody survived that round — it\'s a draw.</div>';
+  }
+
+  html += '<div class="standings">' + sorted.map(function(p){
+    return '<div class="standing-row"><div class="pname">' + esc(p.name) + (p.id===myId?' (you)':'') + '</div>' + heartsHtml(p.lives, v.settings.lives) + '</div>';
+  }).join('') + '</div>';
+
+  if(isHost){
+    html += '<div class="play-again-btns">' +
+      '<button class="tap-btn big-btn" style="flex:1" onclick="hostStartGame()">Play again</button>' +
+      '<button class="big-btn outline" style="flex:1" onclick="hostBackToLobby()">Change settings</button>' +
+    '</div>';
+  } else {
+    html += '<div class="waiting-msg">Waiting for the host to start a new game…</div>';
+  }
+
+  $('gameoverBody').innerHTML = html;
+}
+</script>
+</body>
+</html>
